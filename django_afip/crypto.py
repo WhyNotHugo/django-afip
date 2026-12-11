@@ -48,7 +48,7 @@ def create_key(file_: IO[bytes]) -> None:
     # Exporta la clave a formato PEM sin contraseña
     pem_key = private_key.private_bytes(
         encoding=Encoding.PEM,
-        format=PrivateFormat.TraditionalOpenSSL,
+        format=PrivateFormat.PKCS8,
         encryption_algorithm=NoEncryption()
     )
 
