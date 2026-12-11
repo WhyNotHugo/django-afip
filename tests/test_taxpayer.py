@@ -3,9 +3,16 @@ from __future__ import annotations
 from datetime import datetime
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
+from cryptography.hazmat.primitives.serialization import load_pem_private_key
+from cryptography.x509 import Certificate
+from cryptography.x509 import CertificateSigningRequest
+from cryptography.x509 import Name
+from cryptography.x509 import NameAttribute
+from cryptography.x509 import load_pem_x509_csr
+from cryptography.x509.oid import NameOID
 from factory.django import FileField
 from freezegun import freeze_time
-from OpenSSL import crypto
 
 from django_afip import factories
 
@@ -20,8 +27,8 @@ def test_key_generation() -> None:
     assert key.splitlines()[0] == "-----BEGIN PRIVATE KEY-----"
     assert key.splitlines()[-1] == "-----END PRIVATE KEY-----"
 
-    loaded_key = crypto.load_privatekey(crypto.FILETYPE_PEM, key)
-    assert isinstance(loaded_key, crypto.PKey)
+    loaded_key = load_pem_private_key(key.encode(), password=None)
+    assert isinstance(loaded_key, RSAPrivateKey)
 
 
 def test_dont_overwrite_keys() -> None:
@@ -48,8 +55,8 @@ def test_overwrite_keys_force() -> None:
     assert key.splitlines()[0] == "-----BEGIN PRIVATE KEY-----"
     assert key.splitlines()[-1] == "-----END PRIVATE KEY-----"
 
-    loaded_key = crypto.load_privatekey(crypto.FILETYPE_PEM, key)
-    assert isinstance(loaded_key, crypto.PKey)
+    loaded_key = load_pem_private_key(key.encode(), password=None)
+    assert isinstance(loaded_key, RSAPrivateKey)
 
 
 @freeze_time(datetime.fromtimestamp(1489537017))
@@ -65,23 +72,25 @@ def test_csr_generation() -> None:
 
     assert csr.splitlines()[-1] == "-----END CERTIFICATE REQUEST-----"
 
-    loaded_csr = crypto.load_certificate_request(crypto.FILETYPE_PEM, csr.encode())
-    assert isinstance(loaded_csr, crypto.X509Req)
+    loaded_csr = load_pem_x509_csr(csr.encode())
+    assert isinstance(loaded_csr, CertificateSigningRequest)
 
-    expected_components = [
-        (b"O", b"John Smith"),
-        (b"CN", b"djangoafip1489537017"),
-        (b"serialNumber", b"CUIT 20329642330"),
-    ]
+    expected_subject = Name(
+        [
+            NameAttribute(NameOID.ORGANIZATION_NAME, "John Smith"),
+            NameAttribute(NameOID.COMMON_NAME, "djangoafip1489537017"),
+            NameAttribute(NameOID.SERIAL_NUMBER, "CUIT 20329642330"),
+        ]
+    )
 
-    assert expected_components == loaded_csr.get_subject().get_components()
+    assert expected_subject == loaded_csr.subject
 
 
 def test_certificate_object() -> None:
     taxpayer = factories.TaxPayerFactory.build()
     cert = taxpayer.certificate_object
 
-    assert isinstance(cert, crypto.X509)
+    assert isinstance(cert, Certificate)
 
 
 def test_null_certificate_object() -> None:
