@@ -67,6 +67,9 @@ def create_csr(
     # Carga la clave privada
     private_key = load_pem_private_key(key_file.read(), password=None)
 
+    if not isinstance(private_key, RSAPrivateKey):
+        raise exceptions.CorruptCertificate("Private key is not RSA")
+
     # Construye los atributos del sujeto (Subject) para la AFIP
     subject = Name([
         NameAttribute(NameOID.ORGANIZATION_NAME, organization_name),
