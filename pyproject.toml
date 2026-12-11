@@ -33,7 +33,6 @@ dependencies = [
   "django>=5.2,<7.0",
   "django_renderpdf>=6.0.0,<7.0.0",
   "lxml>=3.4.4,<7.0.0",
-  "pyopenssl>=16.2.0",
   "zeep>=1.1.0,<5.0.0",
   "qrcode[pil]>=6.1,<9.0",
   # zeep depends on requests, but these specific version are incompatible.
@@ -62,7 +61,6 @@ dev = [
   "pytest-django",
   "types-backports",
   "types-freezegun",
-  "types-pyOpenSSL",
   "types-pytz",
   "types-requests"
 ]
