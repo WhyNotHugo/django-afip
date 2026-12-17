@@ -49,3 +49,16 @@ docker:
 Tené en cuenta que los servidores pueden tardar un par de segundos en
 arrancar. Si estás corriendo tests a mano no es un problema, pero si estás
 scripteando, conviene agregar un delay cortito (o usar healthchecks).
+
+Test certificates
+-----------------
+
+Test certificates are aligned with tests: using matching CUIT, etc. These need
+to be renewed periodically. Generate new test CSRs with:
+
+   GENTESTCSR=yes tox -e py-sqlite -- -k test_generate_test_csr
+
+Then register them via "WSASS Autoservicio de Acceso a WebServices (TESTING)"
+on AFIP/ARCA's website. The certificate for `test.csr` should have access to
+`wsfe` and `ws_sr_padron_a5`. The certificate for `tests2.csr` should have
+access to `wsfe`.
