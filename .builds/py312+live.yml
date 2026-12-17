@@ -8,6 +8,7 @@ sources:
 tasks:
   - postgres: |
       sudo service postgresql start
+      sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
   - mariadb: |
       sudo sed -i 's/skip-networking/skip-grant-tables/' /etc/my.cnf.d/mariadb-server.cnf
       sudo /etc/init.d/mariadb setup
