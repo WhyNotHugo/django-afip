@@ -39,9 +39,10 @@ from django.utils.module_loading import import_string
 from django.utils.translation import gettext_lazy as _
 from lxml import etree
 from lxml.builder import E
-from OpenSSL.crypto import FILETYPE_PEM
-from OpenSSL.crypto import X509
-from OpenSSL.crypto import load_certificate
+
+from cryptography.x509 import Certificate
+from cryptography.x509 import load_pem_x509_certificate
+
 from zeep.exceptions import Fault
 
 from django_afip.clients import TZ_AR
@@ -477,7 +478,7 @@ class TaxPayer(models.Model):
         return f"data:image/{image_fmt};base64,{data.decode()}"
 
     @property
-    def certificate_object(self) -> X509 | None:
+    def certificate_object(self) -> Certificate | None:
         """Returns the certificate as an OpenSSL object
 
         Returns the certificate as an OpenSSL object (rather than as a file
@@ -488,9 +489,9 @@ class TaxPayer(models.Model):
             return None
         if not self.certificate.closed:
             self.certificate.seek(0)
-            return load_certificate(FILETYPE_PEM, self.certificate.read())
+            return load_pem_x509_certificate(self.certificate.read())
         with self.certificate.storage.open(self.certificate.name, "rb") as f:
-            return load_certificate(FILETYPE_PEM, f.read())
+            return load_pem_x509_certificate(f.read())
 
     def get_certificate_expiration(self) -> datetime | None:
         """Return the certificate expiration from the current certificate
@@ -503,12 +504,7 @@ class TaxPayer(models.Model):
         cert = self.certificate_object
         if not cert:
             return None
-        not_after = cert.get_notAfter()
-        if not not_after:
-            return None
-        datestring = not_after.decode()
-        dt = datetime.strptime(datestring, "%Y%m%d%H%M%SZ")
-        return dt.replace(tzinfo=timezone.utc)
+        return cert.not_valid_after_utc
 
     def generate_key(self, force: bool = False) -> bool:
         """Creates a key file for this TaxPayer
