@@ -489,6 +489,7 @@ class TaxPayer(models.Model):
         if not self.certificate.closed:
             self.certificate.seek(0)
             return load_certificate(FILETYPE_PEM, self.certificate.read())
+        assert self.certificate.name is not None
         with self.certificate.storage.open(self.certificate.name, "rb") as f:
             return load_certificate(FILETYPE_PEM, f.read())
 
