@@ -4,6 +4,7 @@ from functools import lru_cache
 from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
+from django.conf import settings
 from requests import Session
 from requests.adapters import HTTPAdapter
 from urllib3.util.ssl_ import create_urllib3_context
@@ -89,10 +90,11 @@ class AFIPAdapter(HTTPAdapter):
 def get_or_create_transport() -> Transport:
     """Create a specially-configured Zeep transport.
 
-    This transport does two non-default things:
+    This transport does the following:
     - Reduces TLS security. Sadly, AFIP only has insecure endpoints, so we're
       forced to reduce security to talk to them.
     - Cache the WSDL file for a whole day.
+    - Apply the configured timeout to SOAP operations.
 
     This function will only create a transport once, and return the same
     transport in subsequent calls.
@@ -107,7 +109,11 @@ def get_or_create_transport() -> Transport:
             base_url = f"{parsed.scheme}://{parsed.netloc}"
             session.mount(base_url, AFIPAdapter())
 
-    return Transport(cache=SqliteCache(timeout=86400), session=session)
+    return Transport(
+        cache=SqliteCache(timeout=86400),
+        session=session,
+        operation_timeout=getattr(settings, "AFIP_OPERATION_TIMEOUT", None),
+    )
 
 
 @lru_cache(maxsize=32)
