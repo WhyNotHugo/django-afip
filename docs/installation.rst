@@ -43,6 +43,21 @@ Cada versión nueva de django-afip puede incluir nuevas migraciones, y
 recomendamos seguir la práctica estándar de correr las migraciones en cada
 deploy.
 
+Timeout de operaciones SOAP
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Podés configurar el timeout (en segundos) de las operaciones SOAP en el
+``settings.py`` de tu proyecto:
+
+.. code-block:: python
+
+    AFIP_OPERATION_TIMEOUT = 30
+
+Por defecto es ``None`` (sin timeout explícito para estas operaciones).
+Esto no cambia el timeout de descarga de los WSDL ni la duración de su caché.
+El transporte se reutiliza durante la vida del proceso: reiniciá los
+procesos que lo usan si modificás el setting.
+
 Metadatos
 ---------
 
